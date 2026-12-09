@@ -47,6 +47,17 @@ const User = new EntitySchema({
             default: true
         },
 
+        resetPasswordToken: {
+            type: 'varchar',
+            length: 255,
+            nullable: true
+        },
+
+        resetPasswordExpires: {
+            type: 'timestamp',
+            nullable: true
+        },
+
         createdAt: {
             type: 'timestamp',
             createDate: true

@@ -1,11 +1,14 @@
 const authRoutes = require('./routes/auth.routes');
 const adminRoutes = require('./routes/admin.routes');
+const passwordResetRoutes = require('./routes/password-reset.routes');
 
 const express = require('express');
 const cors = require('cors');
 
 const swaggerUi = require('swagger-ui-express');
 const swaggerSpec = require('./config/swagger');
+
+const { errorHandler } = require('./middlewares/error.middleware');
 
 const app = express();
 
@@ -21,6 +24,9 @@ app.use('/api/auth', authRoutes);
 
 // Admin Routes
 app.use('/api/admin', adminRoutes);
+
+// Password Reset Routes
+app.use('/api/auth', passwordResetRoutes);
 
 // Root Route
 app.get('/', (req, res) => {
@@ -39,5 +45,16 @@ app.get('/api/health', (req, res) => {
         status: 'Server is running'
     });
 });
+
+// 404 Handler for undefined routes
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: `Route ${req.originalUrl} not found`
+    });
+});
+
+// Centralized Error Handling Middleware (must be last)
+app.use(errorHandler);
 
 module.exports = app;

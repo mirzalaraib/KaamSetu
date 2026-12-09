@@ -29,7 +29,9 @@ const swaggerOptions = {
     },
 
     apis: [
-        './src/routes/*.js'
+        './src/routes/auth.routes.js',
+        './src/routes/password-reset.routes.js',
+        './src/routes/admin.routes.js'
     ]
 };
 

@@ -1,9 +1,26 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const AuthController = require('../controllers/AuthController');
 const authenticate = require('../middlewares/auth.middleware');
 const authorize = require('../middlewares/role.middleware');
+const {
+    validateSignup,
+    validateLogin
+} = require('../middlewares/validation.middleware');
 
 const router = express.Router();
+
+// Rate limiting for auth routes (5 attempts per minute per IP)
+const authLimiter = rateLimit({
+    windowMs: 60 * 1000, // 1 minute
+    max: 5, // limit each IP to 5 requests per windowMs
+    message: {
+        success: false,
+        message: 'Too many requests, please try again later.'
+    },
+    standardHeaders: true,
+    legacyHeaders: false
+});
 
 /**
  * @swagger
@@ -45,11 +62,18 @@ const router = express.Router();
  *       201:
  *         description: Registration successful
  *       400:
- *         description: Required fields missing
+ *         description: Validation error
  *       409:
  *         description: Email already registered
+ *       429:
+ *         description: Too many requests
  */
-router.post('/signup', AuthController.signup);
+router.post(
+    '/signup',
+    authLimiter,
+    validateSignup,
+    AuthController.signup
+);
 
 /**
  * @swagger
@@ -80,8 +104,15 @@ router.post('/signup', AuthController.signup);
  *         description: Invalid credentials
  *       403:
  *         description: Account inactive
+ *       429:
+ *         description: Too many requests
  */
-router.post('/login', AuthController.login);
+router.post(
+    '/login',
+    authLimiter,
+    validateLogin,
+    AuthController.login
+);
 
 /**
  * @swagger

@@ -4,6 +4,10 @@ const router = express.Router();
 const AdminController = require('../controllers/AdminController');
 const authenticate = require('../middlewares/auth.middleware');
 const authorize = require('../middlewares/role.middleware');
+const {
+    validateExecutiveId,
+    validateExecutiveStatus
+} = require('../middlewares/validation.middleware');
 
 // Create Executive
 /**
@@ -118,6 +122,7 @@ router.get(
     '/executives/:id',
     authenticate,
     authorize('ADMIN'),
+    validateExecutiveId,
     AdminController.getExecutiveById
 );
 
@@ -168,6 +173,8 @@ router.patch(
     '/executives/:id/status',
     authenticate,
     authorize('ADMIN'),
+    validateExecutiveId,
+    validateExecutiveStatus,
     AdminController.updateExecutiveStatus
 );
 
