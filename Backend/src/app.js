@@ -1,6 +1,9 @@
 const authRoutes = require('./routes/auth.routes');
 const adminRoutes = require('./routes/admin.routes');
 const passwordResetRoutes = require('./routes/password-reset.routes');
+const labourCategoryRoutes = require('./routes/labour-category.routes');
+const labourRoutes = require('./routes/labour.routes');
+const bookingRoutes = require('./routes/booking.routes');
 
 const express = require('express');
 const cors = require('cors');
@@ -24,6 +27,15 @@ app.use('/api/auth', authRoutes);
 
 // Admin Routes
 app.use('/api/admin', adminRoutes);
+
+// Labour Category Routes
+app.use('/api/admin', labourCategoryRoutes);
+
+// Labour Routes
+app.use('/api/admin', labourRoutes);
+
+// Booking Routes
+app.use('/api/bookings', bookingRoutes);
 
 // Password Reset Routes
 app.use('/api/auth', passwordResetRoutes);
