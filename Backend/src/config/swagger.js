@@ -34,7 +34,8 @@ const swaggerOptions = {
         './src/routes/admin.routes.js',
         './src/routes/labour-category.routes.js',
         './src/routes/labour.routes.js',
-        './src/routes/booking.routes.js'
+        './src/routes/booking.routes.js',
+        './src/routes/labour-assignment.routes.js'
     ]
 };
 
