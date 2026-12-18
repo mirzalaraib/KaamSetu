@@ -368,6 +368,44 @@ const validateAssignExecutive = [
 ];
 
 /**
+ * Validation rules for creating labour assignment (POST .../bookings/:bookingId/labours)
+ * - Single labourer per request for simpler validation
+ */
+const validateLabourAssignmentCreate = [
+    body('labourId')
+        .notEmpty().withMessage('Labourer ID is required')
+        .isInt({ min: 1 }).withMessage('Labourer ID must be a positive integer'),
+    body('agreedDailyWage')
+        .notEmpty().withMessage('Agreed daily wage is required')
+        .isDecimal().withMessage('Agreed daily wage must be a valid number')
+        .isFloat({ min: 0 }).withMessage('Agreed daily wage must be positive'),
+    handleValidationErrors
+];
+
+/**
+ * Validation rules for updating labour assignment (PATCH .../bookings/:bookingId/labours/:labourId)
+ * - Only agreedDailyWage can be updated
+ */
+const validateLabourAssignmentUpdate = [
+    body('agreedDailyWage')
+        .optional()
+        .isDecimal().withMessage('Agreed daily wage must be a valid number')
+        .isFloat({ min: 0 }).withMessage('Agreed daily wage must be positive'),
+    handleValidationErrors
+];
+
+/**
+ * Validation rules for updating assignment status (PATCH .../bookings/:bookingId/labours/:labourId/status)
+ */
+const validateLabourAssignmentStatus = [
+    body('status')
+        .notEmpty().withMessage('Status is required')
+        .isIn(['ASSIGNED', 'STARTED', 'COMPLETED', 'CANCELLED'])
+        .withMessage('Status must be one of: ASSIGNED, STARTED, COMPLETED, CANCELLED'),
+    handleValidationErrors
+];
+
+/**
  * Validation rules for booking query parameters (GET all)
  */
 const validateBookingQuery = [
@@ -415,6 +453,9 @@ module.exports = {
     validateBookingUpdate,
     validateBookingStatus,
     validateAssignExecutive,
+    validateLabourAssignmentCreate,
+    validateLabourAssignmentUpdate,
+    validateLabourAssignmentStatus,
     validateBookingQuery,
     handleValidationErrors
 };
