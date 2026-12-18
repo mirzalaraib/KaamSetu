@@ -434,6 +434,100 @@ const validateBookingQuery = [
     handleValidationErrors
 ];
 
+/**
+ * Validation rules for marking attendance (POST .../attendance)
+ */
+const validateAttendanceCreate = [
+    body('status')
+        .notEmpty().withMessage('Status is required')
+        .isIn(['PRESENT', 'ABSENT', 'HALF_DAY'])
+        .withMessage('Status must be one of: PRESENT, ABSENT, HALF_DAY'),
+    body('attendanceDate')
+        .notEmpty().withMessage('Attendance date is required')
+        .isISO8601().withMessage('Attendance date must be a valid ISO 8601 date')
+        .custom((value) => {
+            const attendanceDate = new Date(value);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            if (attendanceDate > today) {
+                throw new Error('Attendance date cannot be in the future');
+            }
+            return true;
+        }),
+    body('checkIn')
+        .optional()
+        .matches(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/).withMessage('Check-in must be a valid time (HH:MM)'),
+    body('checkOut')
+        .optional()
+        .matches(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/).withMessage('Check-out must be a valid time (HH:MM)'),
+    body('remarks')
+        .optional()
+        .trim()
+        .isLength({ max: 1000 }).withMessage('Remarks must not exceed 1000 characters'),
+    body('status').custom((value, { req }) => {
+        if (value === 'ABSENT' && (req.body.checkIn || req.body.checkOut)) {
+            throw new Error('Check-in and check-out must be empty for ABSENT attendance');
+        }
+        return true;
+    }),
+    body().custom((value, { req }) => {
+        if (req.body.checkIn && req.body.checkOut) {
+            if (req.body.checkIn >= req.body.checkOut) {
+                throw new Error('Check-in time must be earlier than check-out time');
+            }
+        }
+        return true;
+    }),
+    handleValidationErrors
+];
+
+/**
+ * Validation rules for updating attendance (PATCH .../attendance/:id)
+ */
+const validateAttendanceUpdate = [
+    body('status')
+        .optional()
+        .isIn(['PRESENT', 'ABSENT', 'HALF_DAY'])
+        .withMessage('Status must be one of: PRESENT, ABSENT, HALF_DAY'),
+    body('attendanceDate')
+        .optional()
+        .isISO8601().withMessage('Attendance date must be a valid ISO 8601 date')
+        .custom((value) => {
+            const attendanceDate = new Date(value);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            if (attendanceDate > today) {
+                throw new Error('Attendance date cannot be in the future');
+            }
+            return true;
+        }),
+    body('checkIn')
+        .optional()
+        .matches(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/).withMessage('Check-in must be a valid time (HH:MM)'),
+    body('checkOut')
+        .optional()
+        .matches(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/).withMessage('Check-out must be a valid time (HH:MM)'),
+    body('remarks')
+        .optional()
+        .trim()
+        .isLength({ max: 1000 }).withMessage('Remarks must not exceed 1000 characters'),
+    body('status').custom((value, { req }) => {
+        if (value === 'ABSENT' && (req.body.checkIn || req.body.checkOut)) {
+            throw new Error('Check-in and check-out must be empty for ABSENT attendance');
+        }
+        return true;
+    }),
+    body().custom((value, { req }) => {
+        if (req.body.checkIn && req.body.checkOut) {
+            if (req.body.checkIn >= req.body.checkOut) {
+                throw new Error('Check-in time must be earlier than check-out time');
+            }
+        }
+        return true;
+    }),
+    handleValidationErrors
+];
+
 module.exports = {
     validateSignup,
     validateLogin,
@@ -457,5 +551,7 @@ module.exports = {
     validateLabourAssignmentUpdate,
     validateLabourAssignmentStatus,
     validateBookingQuery,
+    validateAttendanceCreate,
+    validateAttendanceUpdate,
     handleValidationErrors
 };
