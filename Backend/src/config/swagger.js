@@ -31,7 +31,10 @@ const swaggerOptions = {
     apis: [
         './src/routes/auth.routes.js',
         './src/routes/password-reset.routes.js',
-        './src/routes/admin.routes.js'
+        './src/routes/admin.routes.js',
+        './src/routes/labour-category.routes.js',
+        './src/routes/labour.routes.js',
+        './src/routes/booking.routes.js'
     ]
 };
 
