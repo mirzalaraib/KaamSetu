@@ -1,6 +1,7 @@
 const { AppDataSource } = require('../config/database');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { AppError } = require('../middlewares/error.middleware');
 
 class AuthService {
 
@@ -16,7 +17,7 @@ class AuthService {
         });
 
         if (existingUser) {
-            throw new Error('Email already registered');
+            throw new AppError('Email already registered', 409);
         }
 
         // Hash password
@@ -51,21 +52,21 @@ class AuthService {
         });
 
         if (!user) {
-            throw new Error('Invalid email or password');
+            throw new AppError('Invalid email or password', 401);
         }
 
-        if (!user.isActive) {
-            throw new Error('Your account is inactive');
-        }
-
-        // Verify password
+        // Verify password before revealing account status
         const isPasswordValid = await bcrypt.compare(
             password,
             user.password
         );
 
         if (!isPasswordValid) {
-            throw new Error('Invalid email or password');
+            throw new AppError('Invalid email or password', 401);
+        }
+
+        if (!user.isActive) {
+            throw new AppError('Your account is inactive', 403);
         }
 
         // Generate JWT

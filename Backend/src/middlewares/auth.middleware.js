@@ -19,7 +19,8 @@ const authenticate = async (req, res, next) => {
         // 3. Verify JWT Token
         const decoded = jwt.verify(
             token,
-            process.env.JWT_SECRET
+            process.env.JWT_SECRET,
+            { algorithms: ['HS256'] }
         );
 
         // 4. Find User in Database

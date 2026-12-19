@@ -38,7 +38,6 @@ const createAdmin = async () => {
 
         console.log('Admin account created successfully!');
         console.log('Email:', email);
-        console.log('Password:', password);
 
     } catch (error) {
         console.error('Admin creation failed:', error);

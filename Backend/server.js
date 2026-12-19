@@ -1,11 +1,16 @@
+require('dotenv').config();
+
 const app = require('./src/app');
 const { AppDataSource } = require('./src/config/database');
-
-require('dotenv').config();
 
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
+    if (!process.env.JWT_SECRET) {
+        console.error('❌ Missing required environment variable: JWT_SECRET');
+        process.exit(1);
+    }
+
     try {
         await AppDataSource.initialize();
 

@@ -39,9 +39,10 @@ const errorHandler = (err, req, res, next) => {
     if (err.name === 'QueryFailedError') {
         statusCode = 400;
         message = 'Database query failed';
-        if (err.message.includes('duplicate')) {
+        const errorCode = err.code || (err.driverError && err.driverError.code);
+        if (errorCode === 'ER_DUP_ENTRY' || (err.message && err.message.toLowerCase().includes('duplicate'))) {
             statusCode = 409;
-            message = 'Email already registered';
+            message = 'Duplicate entry: record already exists';
         }
     }
 
